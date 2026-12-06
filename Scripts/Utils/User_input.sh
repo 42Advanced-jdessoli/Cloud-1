@@ -4,18 +4,18 @@ set -e
 
 # $1 prend un arg qui est le print
 print_error() { 
-	 printf "\e[0;1;31mError:\e[0m %s\n" "$1";
-	 exit 1;
+	printf "\e[0;1;31mError:\e[0m %s\n" "$1";
+	exit 1;
 }
 
 # $1 prend un arg qui est le print
 print_warning() {
-	 printf "\e[0;1;33mWarning:\e[0m %s\n" "$1"
+	printf "\e[0;1;33mWarning:\e[0m %s\n" "$1"
 }
 
 # $1 prend un arg qui est le print
 print_done() {
-	 printf "\e[0;1;32mDone:\e[0m %s\n" "$1"
+	printf "\e[0;1;32mDone:\e[0m %s\n" "$1"
 }
 
 # $1 prend un arg qui est le print
