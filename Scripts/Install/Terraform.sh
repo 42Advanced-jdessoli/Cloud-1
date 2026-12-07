@@ -31,6 +31,14 @@ install_terraform() {
 	fi
 }
 
+destroy_terraform() {
+	if command -v terraform >/dev/null 2>&1; then
+		cd Terraform 
+		terraform destroy 
+		cd .. 
+	fi
+}
+
 uninstall_terraform() {
  	if command -v terraform >/dev/null 2>&1; then
 		sudo apt-get remove -y -qq terraform

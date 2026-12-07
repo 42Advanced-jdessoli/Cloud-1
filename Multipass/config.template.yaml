@@ -1,0 +1,23 @@
+#cloud-config
+
+# Update package lists on first boot
+package_update: true
+
+# Upgrade all packages
+package_upgrade: false
+
+# Install packages
+packages:
+  - python3
+  - python3-pip
+  - python3-venv
+  - python-is-python3
+  - openssh-server
+
+users:
+  - name: ubuntu
+    gecos: Ubuntu User
+    groups: [docker, sudo, adm]
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${SSH_PUBLIC_KEY}
