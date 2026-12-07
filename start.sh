@@ -69,6 +69,11 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 	terraform init
 	terraform apply
 else
+	export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/Secrets/key_gcloud_cli.json"
+
+	cd Terraform 
+	terraform destroy 
+	cd .. 
 	if [ -f "Secrets/.env" ]; then
 	value=$(read_default_from_file "Secrets/.env" "IAM_ACCOUNT" "")
 		if [ -n "$value" ]; then
@@ -76,7 +81,6 @@ else
 		fi
 	fi
 	rm -rf Secrets
-	cd Terraform && terraform destroy && cd .. 
 	uninstall_terraform;
 	uninstall_gcloud_cli;
 fi
