@@ -1,2 +1,5 @@
 *.env
 *.entry
+*.terraform
+*.terraform.lock.hcl
+Secrets/*
