@@ -23,7 +23,7 @@ print_info() {
 	printf "\e[0;1;36mInfo:\e[0m %s\n" "$1"
 }
 
-# Propose deux choix mais ne parse pas la sortie du user
+# la $1 est le message et le $2 est une proposition
 read_with_prompt() {
 	printf "\e[0;1m%s" "$1" >&2;
 

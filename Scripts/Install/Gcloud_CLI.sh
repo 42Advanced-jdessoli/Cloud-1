@@ -32,3 +32,25 @@ uninstall_gcloud_cli() {
 		print_info "Gcloud-CLI is not install";
 	fi
 }
+
+clear_key_gcloud() {
+	local iam_account="${1:?Usage: clear_key_gcloud <service-account-email>}"
+	local key_ids key_id
+
+	key_ids=$(gcloud iam service-accounts keys list \
+		--iam-account="${iam_account}" \
+		--managed-by=user \
+		--format="value(name.basename())")
+
+	if [ -z "$key_ids" ]; then
+		print_info "No user-managed keys to delete for ${iam_account}.";
+		return 0;
+	fi
+
+	for key_id in $key_ids; do
+		gcloud iam service-accounts keys delete "$key_id" \
+			--iam-account="${iam_account}" \
+			--quiet
+		print_done "Key ${key_id} deleted.";
+	done
+}
