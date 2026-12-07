@@ -10,6 +10,7 @@ source ./Scripts/Install/Gcloud_CLI.sh;
 source ./Scripts/Install/Multipass.sh;
 
 source ./Scripts/Run/Multipass.sh;
+source ./Scripts/Run/Terraform.sh;
 
 export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/Secrets/key_gcloud_cli.json"
 
@@ -70,16 +71,7 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 		print_done "IAM key create to Secrets/key_gcloud_cli.json";
 	fi
 	
-	###### TERRAFORM ######
-
-	cd Terraform
-
-	value=$(read_default_from_file "Terraform/terraform.tfvars" "project_id" "")
-	if [ -n "$value" ]; then
-		echo "project_id=\"$project_id\"" >> terraform.tfvars
-	fi
-	terraform init
-	terraform apply
+	launch_terraform;
 else
 	
 	destroy_terraform;
