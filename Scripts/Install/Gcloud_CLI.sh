@@ -54,3 +54,12 @@ clear_key_gcloud() {
 		print_done "Key ${key_id} deleted.";
 	done
 }
+
+destroy_key_gcloud() {
+	if [ -f "Secrets/.env" ]; then
+	value=$(read_default_from_file "Secrets/.env" "IAM_ACCOUNT" "")
+		if [ -n "$value" ]; then
+			clear_key_gcloud "${value}";
+		fi
+	fi
+}

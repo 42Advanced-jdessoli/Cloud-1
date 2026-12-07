@@ -4,15 +4,29 @@ set -e
 
 source ./Scripts/Utils/User_input.sh;
 source ./Scripts/Utils/Create_environment.sh;
+
 source ./Scripts/Install/Terraform.sh;
 source ./Scripts/Install/Gcloud_CLI.sh;
+source ./Scripts/Install/Multipass.sh;
+
+source ./Scripts/Run/Multipass.sh;
+
+export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/Secrets/key_gcloud_cli.json"
 
 clear
 
 vm=$(choose_one "What is the type of installastion ?" "Local virtual machine" "Cloud virtual machine" "uninstall all packages");
 
 if [ "$vm" = "Local virtual machine" ]; then
+	
+	clear
 	print_info "Local virtual machine choose";
+
+	install_multipass;
+	
+	clear
+	launch_multipass;
+
 elif [ "$vm" = "Cloud virtual machine" ]; then
 	clear
 
@@ -56,8 +70,6 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 		print_done "IAM key create to Secrets/key_gcloud_cli.json";
 	fi
 	
-	export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/Secrets/key_gcloud_cli.json"
-
 	###### TERRAFORM ######
 
 	cd Terraform
@@ -69,18 +81,14 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 	terraform init
 	terraform apply
 else
-	export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/Secrets/key_gcloud_cli.json"
-
-	cd Terraform 
-	terraform destroy 
-	cd .. 
-	if [ -f "Secrets/.env" ]; then
-	value=$(read_default_from_file "Secrets/.env" "IAM_ACCOUNT" "")
-		if [ -n "$value" ]; then
-			clear_key_gcloud "${value}";
-		fi
-	fi
+	
+	destroy_terraform;
+	destroy_key_gcloud;
+	destroy_multipass;
+	
 	rm -rf Secrets
+
 	uninstall_terraform;
 	uninstall_gcloud_cli;
+	uninstall_multipass;
 fi
