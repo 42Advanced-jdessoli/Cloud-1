@@ -1,0 +1,17 @@
+- name: Deploy Cloud-1 (WordPress + MariaDB + phpMyAdmin + nginx)
+  hosts: all
+  # deploying needs root, so become: true
+  become: true
+  vars_files:
+    - ../Secrets/vault.yml
+  # roles fetch from Ansible/roles/ansible.cfg what the names under matches with
+  # so it first execute main.yml in the common folder, then the one in firewall, and so on
+  # since we're in hosts: all, this pattern is executed in parallel on all hosts
+  roles:
+    - common
+    - firewall
+    - docker
+    - role: duckdns
+      when: duckdns_enabled | bool
+    - tls
+    - app
