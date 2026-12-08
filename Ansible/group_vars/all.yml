@@ -26,3 +26,10 @@ duckdns_token: "{{ vault_duckdns_token | default('') }}"
 # Let's Encrypt have a limited number of given certificats per domain and week
 # The staging env doesn't have that limit BUT its certificates are not recognized by browsers.
 letsencrypt_staging: false
+
+# Certificates (written by the tls role, used by the app role).
+# Same layout in both modes, only the root changes.
+tls_root: "{{ '/etc/letsencrypt' if tls_mode == 'letsencrypt' else '/etc/cloud1/ssl' }}"
+tls_dir: "{{ tls_root }}/live/{{ domain }}"
+tls_cert: "{{ tls_dir }}/fullchain.pem"
+tls_key: "{{ tls_dir }}/privkey.pem"
