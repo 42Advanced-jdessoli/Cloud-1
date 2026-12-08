@@ -1,0 +1,4 @@
+# Multipass VM: private IP, no public DNS
+ansible_user: ubuntu
+tls_mode: selfsigned
+duckdns_enabled: false
