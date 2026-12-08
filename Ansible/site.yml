@@ -9,6 +9,7 @@
   # since we're in hosts: all, this pattern is executed in parallel on all hosts
   roles:
     - common
+    - ssh
     - firewall
     - docker
     - role: duckdns
