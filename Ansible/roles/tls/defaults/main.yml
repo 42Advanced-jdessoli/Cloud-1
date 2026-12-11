@@ -1,5 +1,0 @@
-# Root dir mounted read-only into nginx; cert paths are identical on host and in container.
-tls_root: "{{ '/etc/letsencrypt' if tls_mode == 'letsencrypt' else '/etc/cloud1/ssl' }}"
-tls_dir: "{{ tls_root }}/live/{{ domain }}"
-tls_cert: "{{ tls_dir }}/fullchain.pem"
-tls_key: "{{ tls_dir }}/privkey.pem"
