@@ -17,6 +17,7 @@
   loop:
     - { path: "{{ app_dir }}", mode: "0750" }
     - { path: "{{ app_dir }}/nginx", mode: "0755" }
+    - { path: "{{ app_dir }}/php", mode: "0755" }
     - { path: "{{ data_dir }}/mariadb", mode: "0755" }
     - { path: "{{ data_dir }}/wordpress", mode: "0755" }
 
@@ -39,6 +40,13 @@
     dest: "{{ app_dir }}/nginx/default.conf"
     mode: "0644"
   notify: Restart nginx
+
+- name: Write PHP upload limits
+  ansible.builtin.copy:
+    src: uploads.ini
+    dest: "{{ app_dir }}/php/uploads.ini"
+    mode: "0644"
+  notify: Restart wordpress
 
 - name: Start the stack
   community.docker.docker_compose_v2:
