@@ -17,7 +17,7 @@ packages:
 users:
   - name: ubuntu
     gecos: Ubuntu User
-    groups: [docker, sudo, adm]
+    groups: [sudo]
     sudo: ALL=(ALL) NOPASSWD:ALL
     ssh_authorized_keys:
       - ${SSH_PUBLIC_KEY}
