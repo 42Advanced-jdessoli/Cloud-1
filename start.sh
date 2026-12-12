@@ -13,6 +13,7 @@ source ./Scripts/Install/Ansible.sh;
 source ./Scripts/Run/Multipass.sh;
 source ./Scripts/Run/Terraform.sh;
 source ./Scripts/Run/Gcloud_CLI.sh;
+source ./Scripts/Run/Init_env.sh;
 
 source ./Scripts/Tui/Home.sh;
 source ./Scripts/Tui/Launch_animation.sh;
@@ -26,6 +27,7 @@ clear
 render_home
 
 vm=$(choose_one "What is the type of installation ?" "Local virtual machine" "Cloud virtual machine" "uninstall all packages");
+launch_init_env;
 
 if [ "$vm" = "Local virtual machine" ]; then
 	
