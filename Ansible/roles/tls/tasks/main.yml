@@ -1,0 +1,58 @@
+- name: Self-signed certificate (local)
+  when: tls_mode == 'selfsigned'
+  block:
+    - name: Install openssl
+      ansible.builtin.apt:
+        name: openssl
+        state: present
+
+    - name: Create certificate dir
+      ansible.builtin.file:
+        path: "{{ tls_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Generate self-signed certificate
+      ansible.builtin.command:
+        cmd: >-
+          openssl req -x509 -nodes -newkey rsa:2048 -days 365
+          -keyout {{ tls_key }} -out {{ tls_cert }}
+          -subj "/CN={{ domain }}"
+          -addext "subjectAltName=DNS:{{ domain }},DNS:{{ pma_domain }}"
+        creates: "{{ tls_cert }}"
+
+    - name: Restrict private key permissions
+      ansible.builtin.file:
+        path: "{{ tls_key }}"
+        mode: "0600"
+
+- name: Let's Encrypt certificate (cloud)
+  when: tls_mode == 'letsencrypt'
+  block:
+    - name: Install certbot
+      ansible.builtin.apt:
+        name: certbot
+        state: present
+
+    # Runs once (creates:). Port 80 is free on a fresh server because nginx
+    # starts later. The hooks are saved for renewals, which need port 80 too.
+    - name: Request certificate
+      ansible.builtin.command:
+        cmd: >-
+          certbot certonly --standalone --non-interactive --agree-tos
+          --register-unsafely-without-email
+          {{ '--staging' if letsencrypt_staging | bool else '' }}
+          --cert-name {{ domain }} -d {{ domain }} -d {{ pma_domain }}
+          --pre-hook "docker stop nginx || true"
+          --post-hook "docker start nginx || true"
+        creates: "{{ tls_cert }}"
+      register: tls_certbot
+      retries: 3
+      delay: 30
+      until: tls_certbot is succeeded
+
+    - name: Enable automatic renewal
+      ansible.builtin.service:
+        name: certbot.timer
+        state: started
+        enabled: true

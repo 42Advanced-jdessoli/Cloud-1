@@ -1,0 +1,14 @@
+# equivalent of apt update
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    # don't update if the latest update was done within 1h, which is needed for idempotence
+    cache_valid_time: 3600
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+    # install the packet only if it's missing
+    state: present

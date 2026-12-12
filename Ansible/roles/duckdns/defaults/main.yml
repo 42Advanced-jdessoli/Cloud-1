@@ -1,0 +1,8 @@
+---
+# ["cloud1-a.duckdns.org", "pma-a.duckdns.org"] -> "cloud1-a,pma-a"
+# A sub-subdomain (pma.cloud1-a.duckdns.org) is skipped.
+duckdns_subdomains: >-
+  {{ [domain, pma_domain]
+     | select('match', '^[^.]+\.duckdns\.org$')
+     | map('regex_replace', '\.duckdns\.org$', '')
+     | join(',') }}

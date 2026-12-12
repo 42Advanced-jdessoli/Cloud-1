@@ -1,0 +1,13 @@
+# Format of Secrets/vault.yml (generated and encrypted by create_vault).
+
+# Concretely, create_vault ask for the passwords, then write them in Secrets/vault.yml
+# then run ansible-vault encrypt, whom ask a vault password.
+# On the disk, an encryption in AES-256 is written.
+# At deploy, run_ansible do --ask-vault-pass to decrypt the password in memory, so nothing clear is written on the disk.
+# So as an exemple : vault_mariadb_password (vault) → mariadb_password (group_vars/all.yml) → .env en 0600 sur la VM → conteneur MariaDB.
+
+vault_mariadb_password: change-me
+vault_mariadb_root_password: change-me
+vault_wordpress_admin_password: change-me
+vault_wordpress_user_password: change-me
+vault_duckdns_token: change-me   # cloud only

@@ -1,0 +1,35 @@
+# Variables for every host. Secrets come from Secrets/vault.yml (ansible-vault).
+
+ansible_python_interpreter: /usr/bin/python3
+
+app_dir: /opt/cloud1 # contains deployment files, so docker-compose.yml, .env and nginx conf
+data_dir: /data/cloud1 # contains persistent data (volumes). Separiting from app allow to tweak one without touching the other
+
+pma_domain: "pma.{{ domain }}" #default value for a host who, for some reasons, wouldn't have a value given by DOMAIN_PHPADMINER_X
+
+# builds the emails adresses needed by wp-cli
+wordpress_admin_email: "{{ wordpress_admin }}@{{ domain }}"
+wordpress_user_email: "{{ wordpress_user }}@{{ domain }}"
+wordpress_admin_password: "{{ vault_wordpress_admin_password }}"
+wordpress_user_password: "{{ vault_wordpress_user_password }}"
+
+mariadb_database: wordpress
+mariadb_user: wordpress
+mariadb_password: "{{ vault_mariadb_password }}"
+mariadb_root_password: "{{ vault_mariadb_root_password }}"
+
+# we set a default case because in local, the vault doesn't necessarily have a token
+# since DuckDNS isn't used
+duckdns_token: "{{ vault_duckdns_token | default('') }}"
+
+# IMPORTANT : must be set to true during tests.
+# Let's Encrypt have a limited number of given certificats per domain and week
+# The staging env doesn't have that limit BUT its certificates are not recognized by browsers.
+letsencrypt_staging: false
+
+# Certificates (written by the tls role, used by the app role).
+# Same layout in both modes, only the root changes.
+tls_root: "{{ '/etc/letsencrypt' if tls_mode == 'letsencrypt' else '/etc/cloud1/ssl' }}"
+tls_dir: "{{ tls_root }}/live/{{ domain }}"
+tls_cert: "{{ tls_dir }}/fullchain.pem"
+tls_key: "{{ tls_dir }}/privkey.pem"

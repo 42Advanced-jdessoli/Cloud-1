@@ -5,3 +5,4 @@ Terraform/.terraform.lock.hcl
 terraform.*
 Secrets/*
 config.generated.yaml
+Ansible/inventory/hosts.yml

@@ -1,0 +1,12 @@
+---
+# Official images; Alpine variants where they exist (lighter).
+app_image_mariadb: mariadb:11.4
+app_image_wordpress: wordpress:6-php8.3-fpm-alpine
+app_image_wpcli: wordpress:cli-php8.3
+app_image_phpmyadmin: phpmyadmin:5
+app_image_nginx: nginx:1.27-alpine
+
+# Overridden by the inventory (values from Secrets/.env), same defaults as .env.template
+wordpress_site_name: cloud-1  # noqa: var-naming[no-role-prefix]
+wordpress_admin: admin  # noqa: var-naming[no-role-prefix]
+wordpress_user: user  # noqa: var-naming[no-role-prefix]
