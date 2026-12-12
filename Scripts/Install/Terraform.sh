@@ -25,7 +25,7 @@ install_terraform() {
 		fi
 
 		sudo apt update -qq
-		sudo apt-get install terraform -qq
+		sudo apt-get install -qq -y terraform
 
 		print_info "Terraform is install";
 	fi

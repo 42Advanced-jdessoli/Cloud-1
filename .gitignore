@@ -1,6 +1,7 @@
 *.env
 *.entry
 *.terraform
+Terraform/.terraform.lock.hcl
 terraform.*
 Secrets/*
 config.generated.yaml

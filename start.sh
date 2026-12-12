@@ -13,16 +13,23 @@ source ./Scripts/Run/Multipass.sh;
 source ./Scripts/Run/Terraform.sh;
 source ./Scripts/Run/Gcloud_CLI.sh;
 
+source ./Scripts/Tui/Home.sh;
+source ./Scripts/Tui/Launch_animation.sh;
+
 export GOOGLE_APPLICATION_CREDENTIALS="${PWD}/Secrets/key_gcloud_cli.json"
 
 clear
 
-vm=$(choose_one "What is the type of installastion ?" "Local virtual machine" "Cloud virtual machine" "uninstall all packages");
+run_intro_install
+clear
+render_home
+
+vm=$(choose_one "What is the type of installation ?" "Local virtual machine" "Cloud virtual machine" "uninstall all packages");
 
 if [ "$vm" = "Local virtual machine" ]; then
 	
 	clear
-	print_info "Local virtual machine choose";
+	render_header "LOCAL VM";
 
 	install_multipass;
 	
@@ -34,7 +41,7 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 
 	###### INSTALL #######
 	
-	print_info "Cloud virtual machine choose";
+	render_header "CLOUD VM";
 	value=$(read_yes_no $'Here is the list of extensions to install: \n-[1] Terraform & Gcloud-CLI\n-[2] SSH\n-[3] Ansible & Python\nAre you sure to install them ' "y");
 	if [ "$value" = "n" ]; then
 		print_error "The installation is canceled.";
@@ -49,6 +56,8 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 	launch_gcloud_cli;
 	launch_terraform;
 else
+	clear
+	render_header "UNINSTALL";
 	
 	destroy_terraform;
 	destroy_key_gcloud;
