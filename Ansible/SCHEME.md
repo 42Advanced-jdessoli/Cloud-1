@@ -1,16 +1,22 @@
+
+```
 Ansible/
 ├── ansible.cfg
 ├── site.yml
-├── inventory/            # généré par Scripts/Run/{Multipass,Terraform}.sh
-│   └── hosts.yml         # groupes: local, cloud
+├── vault.example.yml     # format de Secrets/vault.yml (ansible-vault)
+├── inventory/
+│   ├── hosts.example.yml # format de référence
+│   └── hosts.yml         # généré par write_inventory (gitignoré)
 ├── group_vars/
-│   ├── all.yml           # variables non secrètes
-│   └── all/vault.yml     # secrets chiffrés (ou lookup env)
-├── host_vars/<host>.yml  # domaine par serveur
+│   ├── all.yml           # variables communes (non secrètes)
+│   ├── local.yml         # Multipass : TLS auto-signé, pas de DuckDNS
+│   └── cloud.yml         # Google Cloud : Let's Encrypt, DuckDNS
 └── roles/
-    ├── common/           # apt update, paquets de base
-    ├── firewall/         # ufw: deny incoming, allow 22/80/443
-    ├── docker/           # dépôt officiel Docker, docker-ce + compose plugin, service enabled
+    ├── common/           # cache apt, paquets de base
+    ├── ssh/              # durcissement sshd
+    ├── firewall/         # ufw : limit 22, allow 80/443, deny le reste
+    ├── docker/           # dépôt officiel Docker, docker-ce + compose plugin
     ├── duckdns/          # mise à jour de l'IP + cron
     ├── tls/              # certbot (cloud) / auto-signé (local)
-    └── app/              # copie de Docker/, template .env + docker-compose.yml.j2, compose up
+    └── app/              # .env, docker-compose.yml, nginx, compose up, wp-cli
+```

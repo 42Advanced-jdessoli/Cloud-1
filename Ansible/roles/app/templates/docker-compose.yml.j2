@@ -33,6 +33,7 @@ services:
     environment: *wp-db-env
     volumes:
       - {{ data_dir }}/wordpress:/var/www/html
+      - ./php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
     depends_on:
       mariadb:
         condition: service_healthy
