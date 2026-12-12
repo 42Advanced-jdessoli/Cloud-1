@@ -15,9 +15,11 @@ packages:
   - openssh-server
 
 users:
-  - name: ubuntu
-    gecos: Ubuntu User
+  - default
+  - name: ${SSH_USER}
+    gecos: Cloud-1 deploy User
     groups: [sudo]
+    shell: /bin/bash
     sudo: ALL=(ALL) NOPASSWD:ALL
     ssh_authorized_keys:
       - ${SSH_PUBLIC_KEY}
