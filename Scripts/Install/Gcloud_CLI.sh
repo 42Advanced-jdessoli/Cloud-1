@@ -17,7 +17,7 @@ install_gcloud_cli() {
 			echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
 		fi
 		
-		sudo apt-get update -qq && sudo apt-get install -qq google-cloud-cli
+		sudo apt-get update -qq && sudo apt-get install -y -qq google-cloud-cli
 
 		print_info "Gcloud-CLI is install";
 	fi
@@ -59,6 +59,10 @@ destroy_key_gcloud() {
 	if [ -f "Secrets/.env" ]; then
 	value=$(read_default_from_file "Secrets/.env" "IAM_ACCOUNT" "")
 		if [ -n "$value" ]; then
+			value_yn=$(read_yes_no $'Do you want to delete google credential key ?' "n");
+				if [ "$value_yn" = "n" ]; then
+					return 0;
+				fi
 			clear_key_gcloud "${value}";
 		fi
 	fi

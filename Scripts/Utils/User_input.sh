@@ -4,7 +4,7 @@ set -e
 
 # $1 prend un arg qui est le print
 print_error() { 
-	printf "\e[0;1;31mError:\e[0m %s\n" "$1";
+	gum style --foreground "#ff5252" "Error: $1" || true;
 	exit 1;
 }
 
@@ -15,26 +15,29 @@ print_warning() {
 
 # $1 prend un arg qui est le print
 print_done() {
-	printf "\e[0;1;32mDone:\e[0m %s\n" "$1"
+	gum style --foreground "#66bb6a" "Done: $1"
 }
 
 # $1 prend un arg qui est le print
 print_info() {
-	printf "\e[0;1;36mInfo:\e[0m %s\n" "$1"
+	gum style --foreground "#4dd0e1" "Info: $1"
 }
 
-# la $1 est le message et le $2 est une proposition
+# $1 = largeur du bloc : marge gauche pour centrer sur le terminal
+center_pad() {
+	local cols pad
+	cols=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
+	pad=$(( (cols - $1) / 2 ))
+	if [ "$pad" -lt 0 ]; then pad=0; fi
+	echo "$pad"
+}
+
+# la $1 est le message et le $2 est une proposition (vide -> la proposition)
 read_with_prompt() {
-	printf "\e[0;1m%s" "$1" >&2;
-
-	if [ ! -z "$2" ]; then
-		printf " [%s]" "$2" >&2;
-	fi
-
-	printf "\e[0m: " >&2;
-
-	read -r
-	echo "${REPLY:-$2}"
+	local val pad
+	pad=$(center_pad $(( ${#1} > 40 ? ${#1} : 40 )))
+	val=$(gum input --header "$1" --placeholder "${2:-}" --width 40 --padding "0 0 0 $pad" || true)
+	echo "${val:-"$2"}"
 }
 
 # permet de lire le mot de passe et de générer un password si le champ est vide
@@ -60,48 +63,24 @@ confirm() {
 
 # $1 est le message et $2 est la priorité du Y/N
 read_yes_no() {
-	local default="$2"
-	local prompt_default
-	if [ "$default" = "y" ] || [ "$default" = "Y" ]; then
-		prompt_default='Y/n'
-	else
-		prompt_default='y/N'
-	fi
-	while true; do
-		printf "\e[0;1m%s [%s]\e[0m: " "$1" "$prompt_default" >&2
-		read -r REPLY
-		REPLY="${REPLY:-$default}"
-		case "$REPLY" in
-			y|Y|yes|YES|true) echo 'y'; return 0 ;;
-			n|N|no|NO|false)  echo 'n'; return 0 ;;
-			*) printf "\e[0;90mAnswer y or n.\e[0m\n" >&2 ;;
-		esac
-	done
+	local default="$2" d="false" pad
+	if [ "$default" = "y" ] || [ "$default" = "Y" ]; then d="true"; fi
+	pad=$(center_pad $(( ${#1} > 8 ? ${#1} : 8 )))
+	gum confirm "$1" --default="$d" --padding "0 0 0 $pad" >/dev/null && echo 'y' || echo 'n'
 }
 
 # $1 est le message et après les autres $ sont la liste des choix
 choose_one() {
-	local prompt="$1"
+	local prompt="$1" sel bw len opt pad
 	shift
-	local options=("$@")
-	local i=1
-	printf "\e[0;1m%s\e[0m\n" "$prompt" >&2
-	for opt in "${options[@]}"; do
-		printf "\e[0;90m  [%d]\e[0m %s\n" "$i" "$opt" >&2
-		i=$((i + 1))
+	bw=1
+	for opt in "$@"; do
+		len=${#opt}
+		if [ "$len" -gt "$bw" ]; then bw=$len; fi
 	done
-	local default="${options[0]}"
-	while true; do
-		printf "\e[0;1mChoice [1, default '%s']\e[0m: " "$default" >&2
-		read -r REPLY
-		if [ -z "$REPLY" ]; then
-			echo "$default"
-			return 0
-		fi
-		if [[ "$REPLY" =~ ^[0-9]+$ ]] && [ "$REPLY" -ge 1 ] && [ "$REPLY" -le "${#options[@]}" ]; then
-			echo "${options[$((REPLY - 1))]}"
-			return 0
-		fi
-		printf "\e[0;90mInvalid choice, pick between 1 and %d.\e[0m\n" "${#options[@]}" >&2
-	done
+	bw=$((bw + 2))
+	pad=$(center_pad "$bw")
+	sel=$(gum choose --header "$prompt" --padding "0 0 0 $pad" "$@") || sel=""
+	[ -n "$sel" ] || exit 130
+	echo "$sel"
 }
