@@ -8,16 +8,16 @@
 - name: Rate-limit SSH
   community.general.ufw:
     rule: limit
-    port: "22"
+    port: "{{ firewall_ssh_port | string }}"
     proto: tcp
 
 # "for each port open in TCP" logic
 - name: Allow SSH, HTTP, HTTPS
   community.general.ufw:
     rule: allow
-    port: "{{ item }}"
+    port: "{{ item | string }}"
     proto: tcp
-  loop: ["80", "443"]
+  loop: "{{ firewall_web_ports }}"
 
 # any non authorized entering trafik is by default refused
 - name: Deny everything else incoming and enable ufw
