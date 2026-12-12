@@ -4,9 +4,9 @@ install_gum() {
 	NONINTERACTIVE=1 brew install gum
 }
 
-DEP_NAMES=(gum terraform gcloud multipass)
-DEP_CHECKS=(gum terraform gcloud multipass)
-DEP_INSTALLERS=(install_gum install_terraform install_gcloud_cli install_multipass)
+DEP_NAMES=(gum terraform gcloud multipass ansible)
+DEP_CHECKS=(gum terraform gcloud multipass ansible)
+DEP_INSTALLERS=(install_gum install_terraform install_gcloud_cli install_multipass install_ansible)
 DEP_REQUIRED=(0 1 1 1)
 export LOGO=$(cat <<'EOF'
                           
