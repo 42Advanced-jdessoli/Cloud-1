@@ -6,7 +6,7 @@ variable "project_id" {
 variable "instances" {
   description = "VM names, one per server (matching Ansible inventory)"
   type        = list(string)
-  default     = ["cloud-a", "cloud-b"]
+  default     = ["cloud-1", "cloud-2", "cloud-3"]
 }
 
 variable "region" {

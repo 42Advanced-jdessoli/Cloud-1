@@ -22,8 +22,8 @@ set_local_ansible() {
 		cat <<EOV >> './Ansible/inventory/hosts.yml'
         $ANSIBLE_VM_NAME-$i:
           ansible_host: ${ANSIBLE_HOST}
-          domain: ${ANSIBLE_DOMAIN}..nip.io
-          pma_domain: pma.${ANSIBLE_PMA_DOMAIN}.nip.io
+          domain: ${ANSIBLE_HOST}.nip.io
+          pma_domain: pma.${ANSIBLE_HOST}.nip.io
 EOV
 	done
 

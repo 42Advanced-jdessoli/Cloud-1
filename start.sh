@@ -28,10 +28,10 @@ clear
 render_home
 
 vm=$(choose_one "What is the type of installation ?" "Local virtual machine" "Cloud virtual machine" "uninstall all packages");
-launch_init_env;
-launch_init_vault;
 
 if [ "$vm" = "Local virtual machine" ]; then
+	launch_init_env;
+	launch_init_vault;
 	
 	clear
 	render_header "LOCAL VM";
@@ -42,6 +42,8 @@ if [ "$vm" = "Local virtual machine" ]; then
 	ansible-playbook ./Ansible/site.yml --limit local 
 
 elif [ "$vm" = "Cloud virtual machine" ]; then
+	launch_init_env;
+	launch_init_vault;
 	
 	clear
 	render_header "CLOUD VM";

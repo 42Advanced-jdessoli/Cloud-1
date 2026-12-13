@@ -21,13 +21,22 @@ launch_init_env() {
 	PHPADMINER_APP_IMAGE=$(read_with_prompt $'Enter the PHPADMINER_APP_IMAGE' 'phpmyadmin:5');
 	########### ANSIBLE #####
 	ANSIBLE_VM_NAME=$(read_with_prompt $'Enter the ANSIBLE_VM_NAME' 'cloud1');
-	ANSIBLE_PATH_TO_SSH_KEY=$(read_with_prompt $'Enter the ANSIBLE_PATH_TO_SSH_KEY' '../Secrets/id_ed25519');
 	SSH_USER=$(read_with_prompt $'Enter the SSH_USER' 'cloud1');
 	VM_NUMBER=$(read_with_prompt $'Enter the VM_NUMBER' '4');
 	
 	VM_NUMBER="${1:-}";
 	if ! [[ "$VM_NUMBER" =~ ^[0-9]+$ ]] || (( VM_NUMBER < 1 || VM_NUMBER > 10 )); then
 		VM_NUMBER=3
+	fi
+
+	ANSIBLE_PATH_TO_SSH_KEY="";
+	if [ -f "$HOME/.ssh/id_ed25519.pub" ]; then
+    	ANSIBLE_PATH_TO_SSH_KEY="$HOME/.ssh/id_ed25519.pub";
+	elif [ -f "$HOME/.ssh/id_rsa.pub" ]; then
+		ANSIBLE_PATH_TO_SSH_KEY="$HOME/.ssh/id_rsa.pub";
+	else
+		print_error "SSH public key not found."
+		exit 1
 	fi
 	
 	write_env_kv Secrets/.env MARIADB_DATABASE=${MARIADB_DATABASE} MARIADB_USER=${MARIADB_USER} MARIADB_APP_IMAGE=${MARIADB_APP_IMAGE} \
@@ -48,7 +57,9 @@ launch_init_vault() {
 	VAULT_WORDPRESS_USER_PASSWORD=$(read_password $'Enter the VAULT_WORDPRESS_USER_PASSWORD');
 	VAULT_DUCKDNS_TOKEN=$(read_password $'Enter the VAULT_DUCKDNS_TOKEN');
 
-	write_env_kv Ansible/vault.yml "vault_mariadb_password: ${VAULT_MARIADB_PASSWORD}" "vault_mariadb_root_password: ${VAULT_MARIADB_ROOT_PASSWORD}" \
+	write_yaml_kv Ansible/vault.yml "vault_mariadb_password: ${VAULT_MARIADB_PASSWORD}" "vault_mariadb_root_password: ${VAULT_MARIADB_ROOT_PASSWORD}" \
 		"vault_wordpress_admin_password: ${VAULT_WORDPRESS_ADMIN_PASSWORD}" "vault_wordpress_user_password: ${VAULT_WORDPRESS_USER_PASSWORD}" \
 		"vault_duckdns_token: ${VAULT_DUCKDNS_TOKEN}"
+	
+	ansible-vault encrypt Ansible/vault.yml;
 }

@@ -46,12 +46,10 @@ write_yaml_kv() {
 	for kv in "$@"; do
 		local key="${kv%%:*}"
 		local value="${kv#*:}"
-		# Supprime les espaces éventuels en début de valeur
 		value="${value#"${value%%[![:space:]]*}"}"
 
 		if grep -qE "^${key}:" "$file"; then
 			local escaped_value
-			# Échappe \, & et | (le délimiteur utilisé par sed)
 			escaped_value=$(printf '%s' "$value" | sed -e 's/[\\&|]/\\&/g')
 			sed -i -E "s|^${key}:.*|${key}: ${escaped_value}|" "$file"
 		else

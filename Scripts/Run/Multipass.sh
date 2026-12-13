@@ -17,9 +17,9 @@ launch_multipass() {
 	envsubst < Multipass/config.template.yaml > Multipass/config.generated.yaml
 
 	LIMITE=$(read_default_from_file "Secrets/.env" "VM_NUMBER" "3");
+	ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local");
 	
 	for (( i=1; i<=LIMITE; i++ )); do
-		ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local");
-		multipass launch --name "$ANSIBLE_VM_NAME-$i" --cpus 4 --memory 3G --disk 10G 22.04 --cloud-init ./Multipass/config.generated.yaml
+		multipass launch --name "$ANSIBLE_VM_NAME-$i" --cpus 2 --memory 2G --disk 8G 22.04 --cloud-init ./Multipass/config.generated.yaml
 	done
 }
