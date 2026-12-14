@@ -63,7 +63,7 @@
 
 - name: Check whether WordPress is installed
   ansible.builtin.command:
-    cmd: docker compose run --rm wpcli core is-installed
+    cmd: docker compose run --rm wpcli wp core is-installed
     chdir: "{{ app_dir }}"
   register: app_wp_installed
   changed_when: false

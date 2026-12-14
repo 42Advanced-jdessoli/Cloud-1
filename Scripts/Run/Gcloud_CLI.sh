@@ -3,10 +3,9 @@
 set -e
 
 launch_gcloud_cli() {
-	
-	print_info "You need to activated the API IAM google cloud [https://shorturl.at/X6O1g]";
-	print_info $'Go to [https://shorturl.at/UvB65]\nYou see it : SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com or create a service account.';
-	IAM_ACCOUNT=$(read_with_prompt $'Enter the IAM service account for google cloud' 'test-1234@1245237558.iam.gserviceaccount.com')
+	render_section "Google Cloud IAM" "Service Account"
+	print_info $'1. Enable IAM API: https://shorturl.at/X6O1g\n2. Open Service Accounts: https://shorturl.at/UvB65\n   Copy SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com (or create one).'
+	IAM_ACCOUNT=$(read_with_prompt $'Google Cloud IAM service account' "$(read_default_from_file "Secrets/.env" "IAM_ACCOUNT" "test-1234@1245237558.iam.gserviceaccount.com")")
 
 	write_env_kv Secrets/.env IAM_ACCOUNT=${IAM_ACCOUNT}
 

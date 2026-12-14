@@ -31,21 +31,21 @@ vm=$(choose_one "What is the type of installation ?" "Local virtual machine" "Cl
 
 if [ "$vm" = "Local virtual machine" ]; then
 	launch_init_env;
-	launch_init_vault;
+	launch_init_vault local;
 	
 	clear
 	render_header "LOCAL VM";
-	
-	clear
+
 	launch_multipass;
 	set_local_ansible;
 	cd Ansible
+	print_info "Enter your Ansible Vault master password to start the deployment."
 	ansible-playbook site.yml --limit local --ask-vault-pass
 	cd ..
 
 elif [ "$vm" = "Cloud virtual machine" ]; then
 	launch_init_env;
-	launch_init_vault;
+	launch_init_vault cloud;
 	
 	clear
 	render_header "CLOUD VM";
@@ -54,6 +54,8 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 	launch_terraform;
 	set_cloud_ansible;
 	cd Ansible
+	ansible cloud -m ansible.builtin.wait_for_connection -a "timeout=180"
+	print_info "Enter your Ansible Vault master password to start the deployment."
 	ansible-playbook site.yml --limit cloud --ask-vault-pass
 	cd ..
 else

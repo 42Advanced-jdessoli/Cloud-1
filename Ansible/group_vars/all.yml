@@ -7,9 +7,8 @@ data_dir: /data/cloud1 # contains persistent data (volumes). Separiting from app
 
 pma_domain: "pma.{{ domain }}" #default value for a host who, for some reasons, wouldn't have a value given by DOMAIN_PHPADMINER_X
 
-# builds the emails adresses needed by wp-cli
-wordpress_admin_email: "{{ wordpress_admin }}@{{ domain }}"
-wordpress_user_email: "{{ wordpress_user }}@{{ domain }}"
+# wordpress_admin_email / wordpress_user_email: set by the inventory (Secrets/.env),
+# fallbacks in roles/app/defaults/main.yml
 wordpress_admin_password: "{{ vault_wordpress_admin_password }}"
 wordpress_user_password: "{{ vault_wordpress_user_password }}"
 

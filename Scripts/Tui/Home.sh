@@ -78,3 +78,27 @@ render_header() {
 	# enveloppe invisible : centre le panneau sur la largeur du terminal
 	printf '%s\n' "$("${pre[@]}" gum style --width "$cols" --align center "$box")"
 }
+
+# Bandeau de section centré pour regrouper visuellement les étapes d'un formulaire.
+render_section() {
+	local title="$1" subtitle="${2:-}" cols w pad label
+	local -a pre=()
+	[ -t 1 ] && pre=(env CLICOLOR_FORCE=1)
+	cols=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
+	w=$(( cols - 6 ))
+	if [ "$w" -lt 36 ]; then w=36; fi
+	if [ "$w" -gt 68 ]; then w=68; fi
+	pad=$(( (cols - w) / 2 ))
+	if [ "$pad" -lt 0 ]; then pad=0; fi
+	if [ -n "$subtitle" ]; then
+		label="◆  ${title}  ·  ${subtitle}"
+	else
+		label="◆  ${title}"
+	fi
+	printf '\n'
+	"${pre[@]}" gum style \
+		--foreground "#4dd0e1" --bold \
+		--border normal --border-foreground "#0062d0" \
+		--width "$w" --padding "0 2" --margin "0 0 0 $pad" \
+		"$label"
+}
