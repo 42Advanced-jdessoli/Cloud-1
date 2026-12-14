@@ -56,7 +56,6 @@ launch_init_env() {
 		ANSIBLE_PATH_TO_SSH_KEY=${ANSIBLE_PATH_TO_SSH_KEY} ANSIBLE_VM_NAME=${ANSIBLE_VM_NAME} SSH_USER=${SSH_USER}
 }
 
-
 launch_init_vault() {
 	clear
 	render_header "VAULT SECRETS"
@@ -67,10 +66,12 @@ launch_init_vault() {
 	VAULT_WORDPRESS_ADMIN_PASSWORD=$(read_password $'WordPress admin password');
 	VAULT_WORDPRESS_USER_PASSWORD=$(read_password $'WordPress author password');
 	VAULT_DUCKDNS_TOKEN=$(read_password $'DuckDNS token (cloud only)');
-
-	if [ -f "Secrets/vault.yml" ]; then
-		rm -rf Secrets/vault.yml;
+	# changing the passwords of an already deployed database breaks WordPress: keep them by default
+	if [ -f "Secrets/vault.yml" ] && [ "$(read_yes_no "Keep the existing secrets (Secrets/vault.yml)?" "y")" = "y" ]; then
+		return 0;
 	fi
+
+	rm -f Secrets/vault.yml;
 
 	write_yaml_kv Secrets/vault.yml "vault_mariadb_password: ${VAULT_MARIADB_PASSWORD}" "vault_mariadb_root_password: ${VAULT_MARIADB_ROOT_PASSWORD}" \
 		"vault_wordpress_admin_password: ${VAULT_WORDPRESS_ADMIN_PASSWORD}" "vault_wordpress_user_password: ${VAULT_WORDPRESS_USER_PASSWORD}" \

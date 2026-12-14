@@ -13,8 +13,8 @@ wordpress_user_email: "{{ wordpress_user }}@{{ domain }}"
 wordpress_admin_password: "{{ vault_wordpress_admin_password }}"
 wordpress_user_password: "{{ vault_wordpress_user_password }}"
 
-mariadb_database: wordpress
-mariadb_user: wordpress
+# mariadb_database / mariadb_user: set by the inventory (Secrets/.env),
+# defaults in roles/app/defaults/main.yml
 mariadb_password: "{{ vault_mariadb_password }}"
 mariadb_root_password: "{{ vault_mariadb_root_password }}"
 
