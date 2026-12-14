@@ -2,9 +2,14 @@
 
 set -e
 
+# VM sizing: MariaDB + PHP-FPM + phpMyAdmin + nginx fit in 1G, 2G is more comfortable
+VM_CPUS=1
+VM_MEMORY=1G
+VM_DISK=5G
+
 launch_multipass() {
 	if [ -f "$HOME/.ssh/id_ed25519.pub" ]; then
-    	SSH_PUBLIC_KEY=$(cat "$HOME/.ssh/id_ed25519.pub")
+		SSH_PUBLIC_KEY=$(cat "$HOME/.ssh/id_ed25519.pub")
 	elif [ -f "$HOME/.ssh/id_rsa.pub" ]; then
 		SSH_PUBLIC_KEY=$(cat "$HOME/.ssh/id_rsa.pub")
 	else
@@ -19,10 +24,15 @@ launch_multipass() {
 
 	envsubst < Multipass/config.template.yaml > Multipass/config.generated.yaml
 
-	LIMITE=$(read_default_from_file "Secrets/.env" "VM_NUMBER" "3");
-	ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local");
-	
+	LIMITE=$(read_default_from_file "Secrets/.env" "VM_NUMBER" "2");
+
+	# local-1..N: same names as in the inventory written by set_local_ansible
 	for (( i=1; i<=LIMITE; i++ )); do
-		multipass launch --name "$ANSIBLE_VM_NAME-$i" --cpus 1 --memory 1G --disk 5G 22.04 --cloud-init ./Multipass/config.generated.yaml
+		# already created (start.sh run again): keep it, Ansible will update it
+		if multipass info "local-$i" >/dev/null 2>&1; then
+			print_info "local-$i already exists";
+			continue;
+		fi
+		multipass launch --name "local-$i" --cpus "$VM_CPUS" --memory "$VM_MEMORY" --disk "$VM_DISK" 22.04 --cloud-init ./Multipass/config.generated.yaml
 	done
 }
