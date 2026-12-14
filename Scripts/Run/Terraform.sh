@@ -11,6 +11,12 @@ launch_terraform() {
 		print_error "SSH public key not found."
 		exit 1
 	fi
+
+	SSH_USER=$(read_default_from_file "Secrets/.env" "SSH_USER" "cloud1");
+
+	export TF_VAR_ssh_public_key="${SSH_PUBLIC_KEY}"
+	export TF_VARS_ssh_user="${SSH_USER}"
+
 	cd Terraform
 
 	value=$(read_default_from_file "Terraform/terraform.tfvars" "project_id" "")
@@ -32,7 +38,9 @@ launch_terraform() {
 
 	write_env_kv Secrets/.env MARIADB_DATABASE=${MARIADB_DATABASE} MARIADB_USER=${MARIADB_USER} MARIADB_APP_IMAGE=${MARIADB_APP_IMAGE} 
 
+	envsubst < config.template.yaml > config.generated.yaml
+
 	terraform init
-	terraform apply
+	terraform apply -auto-approve
 	cd ..
 }

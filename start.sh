@@ -54,6 +54,7 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 	launch_terraform;
 	set_cloud_ansible;
 	cd Ansible
+	ansible cloud -m ansible.builtin.wait_for_connection -a "timeout=180"
 	ansible-playbook site.yml --limit cloud --ask-vault-pass
 	cd ..
 else

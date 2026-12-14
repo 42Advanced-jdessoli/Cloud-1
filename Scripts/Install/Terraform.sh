@@ -32,6 +32,20 @@ install_terraform() {
 }
 
 destroy_terraform() {
+	if [ -f "$HOME/.ssh/id_ed25519.pub" ]; then
+    	SSH_PUBLIC_KEY=$(cat "$HOME/.ssh/id_ed25519.pub")
+	elif [ -f "$HOME/.ssh/id_rsa.pub" ]; then
+		SSH_PUBLIC_KEY=$(cat "$HOME/.ssh/id_rsa.pub")
+	else
+		print_error "SSH public key not found."
+		exit 1
+	fi
+
+	SSH_USER=$(read_default_from_file "Secrets/.env" "SSH_USER" "cloud1");
+
+	export TF_VAR_ssh_public_key="${SSH_PUBLIC_KEY}"
+	export TF_VARS_ssh_user="${SSH_USER}"
+
 	if command -v terraform >/dev/null 2>&1; then
 		cd Terraform 
 		terraform destroy 

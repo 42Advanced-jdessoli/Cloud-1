@@ -34,7 +34,7 @@ resource "google_compute_instance" "vm" {
   }
 
   metadata = {
-    ssh-keys = "${var.ssh_user}:${var.ssh_public_key}"
+    user-data = file("config.generated.yaml")
   }
 }
 
