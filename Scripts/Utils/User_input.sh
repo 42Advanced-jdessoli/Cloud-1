@@ -76,6 +76,10 @@ _ui_prompt_card_err() {
 
 # $1 prend un arg qui est le print
 print_error() {
+	if ! command -v gum >/dev/null 2>&1; then
+		printf '\e[0;1;31mError:\e[0m %s\n' "$1"
+		exit 1
+	fi
 	_ui_style_out \
 		--border rounded --border-foreground "#ff5252" \
 		--foreground "#ff5252" --bold \
@@ -86,6 +90,10 @@ print_error() {
 
 # $1 prend un arg qui est le print
 print_warning() {
+	if ! command -v gum >/dev/null 2>&1; then
+		printf '\e[0;1;33mWarning:\e[0m %s\n' "$1"
+		return 0
+	fi
 	_ui_style_out \
 		--border rounded --border-foreground "#ffd54f" \
 		--foreground "#ffd54f" --bold \
@@ -95,6 +103,10 @@ print_warning() {
 
 # $1 prend un arg qui est le print
 print_done() {
+	if ! command -v gum >/dev/null 2>&1; then
+		printf '\e[0;1;32mDone:\e[0m %s\n' "$1"
+		return 0
+	fi
 	_ui_style_out \
 		--foreground "#66bb6a" --bold \
 		--padding "0 1" \
@@ -103,6 +115,10 @@ print_done() {
 
 # $1 prend un arg qui est le print
 print_info() {
+	if ! command -v gum >/dev/null 2>&1; then
+		printf '\e[0;1;36mInfo:\e[0m %s\n' "$1"
+		return 0
+	fi
 	local w pad
 	w=$(_ui_block_width 56 68)
 	pad=$(center_pad "$w")
