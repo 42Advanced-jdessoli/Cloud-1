@@ -57,3 +57,20 @@ write_yaml_kv() {
 		fi
 	done
 }
+
+# Retourne le chemin de la clé publique SSH (Secrets/.env -> id_ed25519.pub -> id_rsa.pub)
+resolve_ssh_public_key_path() {
+	local configured
+	configured=$(read_default_from_file "Secrets/.env" "ANSIBLE_PATH_TO_SSH_KEY" "")
+	if [ -n "$configured" ] && [ -f "$configured" ]; then
+		printf '%s\n' "$configured"
+		return 0
+	elif [ -f "$HOME/.ssh/id_ed25519.pub" ]; then
+		printf '%s\n' "$HOME/.ssh/id_ed25519.pub"
+		return 0
+	elif [ -f "$HOME/.ssh/id_rsa.pub" ]; then
+		printf '%s\n' "$HOME/.ssh/id_rsa.pub"
+		return 0
+	fi
+	return 1
+}

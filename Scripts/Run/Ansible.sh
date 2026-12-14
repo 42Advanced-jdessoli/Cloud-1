@@ -43,11 +43,16 @@ yaml_str() {
 
 # all.vars of the inventory, built from Secrets/.env when the function runs
 ansible_vars() {
+	local ssh_pub ssh_priv
+	ssh_pub=$(read_default_from_file "Secrets/.env" "ANSIBLE_PATH_TO_SSH_KEY" "")
+	ssh_priv="${ssh_pub%.pub}"
 	cat <<EOV
     ansible_user: $(yaml_str "$(inventory_value SSH_USER cloud1)")
     wordpress_site_name: $(yaml_str "$(inventory_value WORDPRESS_SITE_NAME cloud-1)")
     wordpress_admin: $(yaml_str "$(inventory_value WORDPRESS_ADMIN admin)")
+    wordpress_admin_email: $(yaml_str "$(inventory_value WORDPRESS_ADMIN_EMAIL admin@admin.fr)")
     wordpress_user: $(yaml_str "$(inventory_value WORDPRESS_USER user)")
+    wordpress_user_email: $(yaml_str "$(inventory_value WORDPRESS_USER_EMAIL user@user.fr)")
     mariadb_database: $(yaml_str "$(inventory_value MARIADB_DATABASE wordpress)")
     mariadb_user: $(yaml_str "$(inventory_value MARIADB_USER wordpress)")
     app_image_mariadb: $(yaml_str "$(inventory_value MARIADB_APP_IMAGE mariadb:11.4)")
@@ -56,13 +61,14 @@ ansible_vars() {
     app_image_wpcli: $(yaml_str "$(inventory_value WORDPRESS_APP_IMAGE_WPCLI wordpress:cli-php8.3)")
     app_image_phpmyadmin: $(yaml_str "$(inventory_value PHPADMINER_APP_IMAGE phpmyadmin:5)")
 EOV
+	if [ -n "$ssh_priv" ] && [ -f "$ssh_priv" ]; then
+		printf '    ansible_ssh_private_key_file: %s\n' "$(yaml_str "$ssh_priv")"
+	fi
 }
 
 # same logic as above, but for cloud path.
 # WARNING : currently not working, it's just a basis, it will be done when we'll go for the cloud path
 set_cloud_ansible() {
-	LIMITE=$(read_default_from_file "Secrets/.env" "VM_NUMBER" "3")
-	ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local")
 	IPS_JSON=$(terraform -chdir=./Terraform output -json instance_ips)
 
 	DUCKDNS_DOMAINS_MSG="Create these subdomains on https://www.duckdns.org/:"

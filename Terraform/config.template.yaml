@@ -16,7 +16,7 @@ packages:
 
 users:
   - default
-  - name: ${TF_VARS_ssh_user}
+  - name: ${TF_VAR_ssh_user}
     gecos: Cloud-1 deploy User
     groups: [sudo]
     shell: /bin/bash
