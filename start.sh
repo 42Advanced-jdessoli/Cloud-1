@@ -31,7 +31,7 @@ vm=$(choose_one "What is the type of installation ?" "Local virtual machine" "Cl
 
 if [ "$vm" = "Local virtual machine" ]; then
 	launch_init_env;
-	launch_init_vault;
+	launch_init_vault local;
 	
 	clear
 	render_header "LOCAL VM";
@@ -45,7 +45,7 @@ if [ "$vm" = "Local virtual machine" ]; then
 
 elif [ "$vm" = "Cloud virtual machine" ]; then
 	launch_init_env;
-	launch_init_vault;
+	launch_init_vault cloud;
 	
 	clear
 	render_header "CLOUD VM";

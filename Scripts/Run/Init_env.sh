@@ -30,8 +30,7 @@ launch_init_env() {
 	ANSIBLE_VM_NAME=$(read_with_prompt $'VM base name' 'cloud1');
 	SSH_USER=$(read_with_prompt $'SSH username' 'cloud1');
 	VM_NUMBER=$(read_with_prompt $'Number of VMs' '4');
-	
-	VM_NUMBER="${1:-}";
+
 	if ! [[ "$VM_NUMBER" =~ ^[0-9]+$ ]] || (( VM_NUMBER < 1 || VM_NUMBER > 10 )); then
 		VM_NUMBER=3
 	fi
@@ -57,25 +56,33 @@ launch_init_env() {
 }
 
 launch_init_vault() {
+	local mode="${1:-cloud}"
 	clear
 	render_header "VAULT SECRETS"
+
+	# changing the passwords of an already deployed database breaks WordPress: keep them by default
+	if [ -f "Secrets/vault.yml" ] && [ "$(read_yes_no "Keep the existing secrets (Secrets/vault.yml)?" "y")" = "y" ]; then
+		return 0;
+	fi
+
 	render_section "Passwords & Tokens" "Leave empty to auto-generate"
 
 	VAULT_MARIADB_PASSWORD=$(read_password $'MariaDB user password');
 	VAULT_MARIADB_ROOT_PASSWORD=$(read_password $'MariaDB root password');
 	VAULT_WORDPRESS_ADMIN_PASSWORD=$(read_password $'WordPress admin password');
 	VAULT_WORDPRESS_USER_PASSWORD=$(read_password $'WordPress author password');
-	VAULT_DUCKDNS_TOKEN=$(read_password $'DuckDNS token (cloud only)');
-	# changing the passwords of an already deployed database breaks WordPress: keep them by default
-	if [ -f "Secrets/vault.yml" ] && [ "$(read_yes_no "Keep the existing secrets (Secrets/vault.yml)?" "y")" = "y" ]; then
-		return 0;
+
+	VAULT_DUCKDNS_TOKEN=""
+	if [ "$mode" = "cloud" ]; then
+		VAULT_DUCKDNS_TOKEN=$(read_password $'DuckDNS token (https://www.duckdns.org/)' "optional");
+		VAULT_DUCKDNS_ASKED=1
 	fi
 
 	rm -f Secrets/vault.yml;
 
 	write_yaml_kv Secrets/vault.yml "vault_mariadb_password: ${VAULT_MARIADB_PASSWORD}" "vault_mariadb_root_password: ${VAULT_MARIADB_ROOT_PASSWORD}" \
 		"vault_wordpress_admin_password: ${VAULT_WORDPRESS_ADMIN_PASSWORD}" "vault_wordpress_user_password: ${VAULT_WORDPRESS_USER_PASSWORD}" \
-		"vault_duckdns_token: ${VAULT_DUCKDNS_TOKEN}"
+		"vault_duckdns_token: ${VAULT_DUCKDNS_TOKEN:-\"\"}"
 
 	print_info "Enter a master password to encrypt Secrets/vault.yml with ansible-vault."
 	ansible-vault encrypt Secrets/vault.yml;

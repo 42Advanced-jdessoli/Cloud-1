@@ -3,6 +3,7 @@
 set -e
 
 set_local_ansible() {
+	local vm
 	LIMITE=$(read_default_from_file "Secrets/.env" "VM_NUMBER" "3");
 	ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local");
 	
@@ -10,15 +11,28 @@ set_local_ansible() {
 	printf '\n  children:\n    local:\n      hosts:\n' >> './Ansible/inventory/hosts.yml';
 	
 	for (( i=1; i<=LIMITE; i++ )); do
-		ANSIBLE_HOST=$(multipass info "$ANSIBLE_VM_NAME-$i" --format csv | tail -n 1 | cut -d',' -f5)
+		vm="${ANSIBLE_VM_NAME}-${i}"
+		ANSIBLE_HOST=$(multipass info "$vm" --format json | jq -r --arg vm "$vm" '.info[$vm].ipv4[0] // empty')
+		if [ -z "$ANSIBLE_HOST" ]; then
+			print_error "Could not retrieve IPv4 for Multipass VM ${vm}."
+		fi
+		if [ -f "Secrets/known_hosts" ]; then
+			ssh-keygen -f "Secrets/known_hosts" -R "${ANSIBLE_HOST}" >/dev/null 2>&1 || true
+			rm -f "Secrets/known_hosts.old"
+		fi
 		cat <<EOV >> './Ansible/inventory/hosts.yml'
-        $ANSIBLE_VM_NAME-$i:
+        ${vm}:
           ansible_host: ${ANSIBLE_HOST}
           domain: ${ANSIBLE_HOST}.nip.io
           pma_domain: pma.${ANSIBLE_HOST}.nip.io
 EOV
 	done
 
+}
+
+# value from Secrets/.env (answers), else .env.template (defaults: images...)
+inventory_value() {
+	read_default_from_file "Secrets/.env" "$1" "$(read_default_from_file ".env.template" "$1" "$2")"
 }
 
 # YAML string: escape \ and " so any answer stays valid ("My site", quotes...)
@@ -51,20 +65,48 @@ set_cloud_ansible() {
 	ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local")
 	IPS_JSON=$(terraform -chdir=./Terraform output -json instance_ips)
 
-	printf 'all:\n  vars:\n%s' "$VARS" > './Ansible/inventory/hosts.yml'
+	DUCKDNS_DOMAINS_MSG="Create these subdomains on https://www.duckdns.org/:"
+	while IFS=$'\t' read -r VM ANSIBLE_HOST; do
+		DUCKDNS_DOMAINS_MSG+=$'\n'"  • ${VM}.duckdns.org  (WordPress → ${ANSIBLE_HOST})"
+		DUCKDNS_DOMAINS_MSG+=$'\n'"  • pma-${VM}.duckdns.org  (phpMyAdmin → ${ANSIBLE_HOST})"
+	done < <(printf '%s' "$IPS_JSON" | jq -r 'to_entries[] | "\(.key)\t\(.value)"')
+
+	if [ "${VAULT_DUCKDNS_ASKED:-0}" = "1" ]; then
+		DUCKDNS_TOKEN="${VAULT_DUCKDNS_TOKEN:-}"
+		if [ -n "$DUCKDNS_TOKEN" ]; then
+			render_section "DuckDNS" "Subdomains to create"
+			print_info "$DUCKDNS_DOMAINS_MSG"
+			if [ "$(read_yes_no "Have you created these subdomains on duckdns.org?" "y")" != "y" ]; then
+				DUCKDNS_TOKEN=""
+			fi
+		fi
+	else
+		render_section "DuckDNS" "Subdomains to create"
+		print_info "$DUCKDNS_DOMAINS_MSG"
+		DUCKDNS_TOKEN=$(read_password "DuckDNS token (leave empty to use nip.io)" "optional")
+	fi
+
+	printf 'all:\n  vars:\n%s' "$(ansible_vars)" > './Ansible/inventory/hosts.yml'
 	printf '\n  children:\n    cloud:\n      hosts:\n' >> './Ansible/inventory/hosts.yml'
 
-	while IFS=$'\t' read -r VM ANSIBLE_HOST; do
-		render_section "DuckDNS · ${VM}" "IP: ${ANSIBLE_HOST} · https://www.duckdns.org/"
-		DUCKDNS_TOKEN=$(read_with_prompt "DuckDNS token for WordPress (${VM})" 'null');
-		if [[ "$DUCKDNS_TOKEN" != "null" && -n "$DUCKDNS_TOKEN" ]]; then
-			curl -s "https://www.duckdns.org/update?domains=${VM}&token=${DUCKDNS_TOKEN}&ip=${ANSIBLE_HOST}"
-			curl -s "https://www.duckdns.org/update?domains=pma-${VM}&token=${DUCKDNS_TOKEN}&ip=${ANSIBLE_HOST}"
+	while IFS=$'\t' read -r -u 3 VM ANSIBLE_HOST; do
+		if [ -f "Secrets/known_hosts" ]; then
+			ssh-keygen -f "Secrets/known_hosts" -R "${ANSIBLE_HOST}" >/dev/null 2>&1 || true
+			rm -f "Secrets/known_hosts.old"
+		fi
+		if [[ -n "$DUCKDNS_TOKEN" && "$DUCKDNS_TOKEN" != "null" ]]; then
+			res_wp=$(curl -s "https://www.duckdns.org/update?domains=${VM}&token=${DUCKDNS_TOKEN}&ip=${ANSIBLE_HOST}")
+			res_pma=$(curl -s "https://www.duckdns.org/update?domains=pma-${VM}&token=${DUCKDNS_TOKEN}&ip=${ANSIBLE_HOST}")
+			if [ "$res_wp" = "OK" ] && [ "$res_pma" = "OK" ]; then
+				print_done "DuckDNS updated for ${VM}.duckdns.org & pma-${VM}.duckdns.org"
+			else
+				print_warning "DuckDNS update returned: ${VM}=${res_wp}, pma-${VM}=${res_pma}"
+			fi
 			cat <<EOV >> './Ansible/inventory/hosts.yml'
         ${VM}:
           ansible_host: ${ANSIBLE_HOST}
-          domain: ${ANSIBLE_HOST}.duckdns.org
-          pma_domain: pma-${ANSIBLE_HOST}.duckdns.org
+          domain: ${VM}.duckdns.org
+          pma_domain: pma-${VM}.duckdns.org
 EOV
 		else
 			cat <<EOV >> './Ansible/inventory/hosts.yml'
@@ -74,5 +116,5 @@ EOV
           pma_domain: pma.${ANSIBLE_HOST}.nip.io
 EOV
 		fi
-	done < <(printf '%s' "$IPS_JSON" | jq -r 'to_entries[] | "\(.key)\t\(.value)"')
+	done 3< <(printf '%s' "$IPS_JSON" | jq -r 'to_entries[] | "\(.key)\t\(.value)"')
 }

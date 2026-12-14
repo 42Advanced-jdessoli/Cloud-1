@@ -155,15 +155,22 @@ read_with_prompt() {
 	printf '%s\n' "$result"
 }
 
-# permet de lire le mot de passe et de générer un password si le champ est vide
+# permet de lire le mot de passe et de générer un password si le champ est vide (sauf mode "optional")
 read_password() {
-	local question="$1" w pad card_lines=0 val RANDOM_PASS tag
-	RANDOM_PASS=$(openssl rand -base64 128 | tr -dc 'A-Za-z0-9' | head -c 64)
+	local question="$1" mode="${2:-auto}" w pad card_lines=0 val RANDOM_PASS="" hint placeholder tag display_val
+	if [ "$mode" = "optional" ]; then
+		hint="Leave empty to skip"
+		placeholder="Optional (leave empty to skip)"
+	else
+		RANDOM_PASS=$(openssl rand -base64 128 | tr -dc 'A-Za-z0-9' | head -c 64)
+		hint="Leave empty to auto-generate (64 chars)"
+		placeholder="Auto-generated if empty"
+	fi
 	w=$(_ui_block_width 56 $(( ${#question} + 6 )))
 	pad=$(center_pad "$w")
 
 	if [ -t 2 ]; then
-		card_lines=$(_ui_prompt_card_err "$w" "$pad" "$question" "Leave empty to auto-generate (64 chars)")
+		card_lines=$(_ui_prompt_card_err "$w" "$pad" "$question" "$hint")
 	fi
 
 	val=$(gum input \
@@ -171,22 +178,31 @@ read_password() {
 		--header "" \
 		--prompt "🔒 " --prompt.foreground "#ffb300" \
 		--cursor.foreground "#0062d0" \
-		--placeholder "Auto-generated if empty" --placeholder.foreground "#90a4ae" \
+		--placeholder "$placeholder" --placeholder.foreground "#90a4ae" \
 		--width "$w" --padding "0 0 0 $pad" || true)
 
 	if [ -t 2 ]; then
 		if [ "$card_lines" -gt 0 ]; then
 			printf '\033[%dA\033[J' "$card_lines" >&2
 		fi
-		if [ -z "$val" ]; then
+		if [ -z "$val" ] && [ "$mode" = "optional" ]; then
+			display_val="—"
+			tag="(skipped)"
+		elif [ -z "$val" ]; then
+			display_val="••••••••"
 			tag="(auto-generated)"
 		else
+			display_val="••••••••"
 			tag="(custom)"
 		fi
-		_ui_summary_err "$pad" "$question" "••••••••" "$tag"
+		_ui_summary_err "$pad" "$question" "$display_val" "$tag"
 	fi
 
-	printf '%s\n' "${val:-$RANDOM_PASS}"
+	if [ "$mode" = "optional" ]; then
+		printf '%s\n' "$val"
+	else
+		printf '%s\n' "${val:-$RANDOM_PASS}"
+	fi
 }
 
 # attend une validation
