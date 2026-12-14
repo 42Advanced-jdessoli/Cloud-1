@@ -35,11 +35,11 @@ if [ "$vm" = "Local virtual machine" ]; then
 	
 	clear
 	render_header "LOCAL VM";
-	
-	clear
+
 	launch_multipass;
 	set_local_ansible;
 	cd Ansible
+	print_info "Enter your Ansible Vault master password to start the deployment."
 	ansible-playbook site.yml --limit local --ask-vault-pass
 	cd ..
 
@@ -55,6 +55,7 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 	set_cloud_ansible;
 	cd Ansible
 	ansible cloud -m ansible.builtin.wait_for_connection -a "timeout=180"
+	print_info "Enter your Ansible Vault master password to start the deployment."
 	ansible-playbook site.yml --limit cloud --ask-vault-pass
 	cd ..
 else

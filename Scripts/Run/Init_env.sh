@@ -3,26 +3,33 @@
 set -e
 
 launch_init_env() {
-	#### MARIADB #####
-	MARIADB_DATABASE=$(read_with_prompt $'Enter the MARIADB_DATABASE name' 'wordpress');
-	MARIADB_USER=$(read_with_prompt $'Enter the MARIADB_USER name' 'user');
-	MARIADB_APP_IMAGE=$(read_with_prompt $'Enter the MARIADB_APP_IMAGE' 'mariadb:11.4');
-	########### NGINX ######
-	NGINX_APP_IMAGE=$(read_with_prompt $'Enter the NGINX_APP_IMAGE' 'nginx:1.27-alpine');
-	########### WORDPRESS #####
-	WORDPRESS_USER=$(read_with_prompt $'Enter the WORDPRESS_USER name' 'user');
-	WORDPRESS_USER_EMAIL=$(read_with_prompt $'Enter the WORDPRESS_USER_EMAIL' 'user@user.fr');
-	WORDPRESS_ADMIN=$(read_with_prompt $'Enter the WORDPRESS_ADMIN name' 'admin');
-	WORDPRESS_ADMIN_EMAIL=$(read_with_prompt $'Enter the WORDPRESS_ADMIN_EMAIL' 'admin@admin.fr');
-	WORDPRESS_SITE_NAME=$(read_with_prompt $'Enter the WORDPRESS_SITE_NAME' 'cloud-1.com');
-	WORDPRESS_APP_IMAGE=$(read_with_prompt $'Enter the WORDPRESS_APP_IMAGE' 'wordpress:6-php8.3-fpm-alpine');
-	WORDPRESS_APP_IMAGE_WPCLI=$(read_with_prompt $'Enter the WORDPRESS_APP_IMAGE_WPCLI' 'wordpress:cli-php8.3');
-	########### PHPADMINER #####
-	PHPADMINER_APP_IMAGE=$(read_with_prompt $'Enter the PHPADMINER_APP_IMAGE' 'phpmyadmin:5');
-	########### ANSIBLE #####
-	ANSIBLE_VM_NAME=$(read_with_prompt $'Enter the ANSIBLE_VM_NAME' 'cloud1');
-	SSH_USER=$(read_with_prompt $'Enter the SSH_USER' 'cloud1');
-	VM_NUMBER=$(read_with_prompt $'Enter the VM_NUMBER' '4');
+	clear
+	render_header "ENVIRONMENT CONFIGURATION"
+
+	render_section "MariaDB" "1/5"
+	MARIADB_DATABASE=$(read_with_prompt $'MariaDB database name' 'wordpress');
+	MARIADB_USER=$(read_with_prompt $'MariaDB username' 'user');
+	MARIADB_APP_IMAGE=$(read_with_prompt $'MariaDB Docker image' 'mariadb:11.4');
+
+	render_section "Nginx" "2/5"
+	NGINX_APP_IMAGE=$(read_with_prompt $'Nginx Docker image' 'nginx:1.27-alpine');
+
+	render_section "WordPress" "3/5"
+	WORDPRESS_USER=$(read_with_prompt $'WordPress author username' 'user');
+	WORDPRESS_USER_EMAIL=$(read_with_prompt $'WordPress author email' 'user@user.fr');
+	WORDPRESS_ADMIN=$(read_with_prompt $'WordPress admin username' 'admin');
+	WORDPRESS_ADMIN_EMAIL=$(read_with_prompt $'WordPress admin email' 'admin@admin.fr');
+	WORDPRESS_SITE_NAME=$(read_with_prompt $'WordPress site name' 'cloud-1.com');
+	WORDPRESS_APP_IMAGE=$(read_with_prompt $'WordPress Docker image' 'wordpress:6-php8.3-fpm-alpine');
+	WORDPRESS_APP_IMAGE_WPCLI=$(read_with_prompt $'WordPress WP-CLI Docker image' 'wordpress:cli-php8.3');
+
+	render_section "phpMyAdmin" "4/5"
+	PHPADMINER_APP_IMAGE=$(read_with_prompt $'phpMyAdmin Docker image' 'phpmyadmin:5');
+
+	render_section "Virtual Machines & SSH" "5/5"
+	ANSIBLE_VM_NAME=$(read_with_prompt $'VM base name' 'cloud1');
+	SSH_USER=$(read_with_prompt $'SSH username' 'cloud1');
+	VM_NUMBER=$(read_with_prompt $'Number of VMs' '4');
 	
 	VM_NUMBER="${1:-}";
 	if ! [[ "$VM_NUMBER" =~ ^[0-9]+$ ]] || (( VM_NUMBER < 1 || VM_NUMBER > 10 )); then
@@ -51,11 +58,15 @@ launch_init_env() {
 
 
 launch_init_vault() {
-	VAULT_MARIADB_PASSWORD=$(read_password $'Enter the VAULT_MARIADB_PASSWORD');
-	VAULT_MARIADB_ROOT_PASSWORD=$(read_password $'Enter the VAULT_MARIADB_ROOT_PASSWORD');
-	VAULT_WORDPRESS_ADMIN_PASSWORD=$(read_password $'Enter the VAULT_WORDPRESS_ADMIN_PASSWORD');
-	VAULT_WORDPRESS_USER_PASSWORD=$(read_password $'Enter the VAULT_WORDPRESS_USER_PASSWORD');
-	VAULT_DUCKDNS_TOKEN=$(read_password $'Enter the VAULT_DUCKDNS_TOKEN');
+	clear
+	render_header "VAULT SECRETS"
+	render_section "Passwords & Tokens" "Leave empty to auto-generate"
+
+	VAULT_MARIADB_PASSWORD=$(read_password $'MariaDB user password');
+	VAULT_MARIADB_ROOT_PASSWORD=$(read_password $'MariaDB root password');
+	VAULT_WORDPRESS_ADMIN_PASSWORD=$(read_password $'WordPress admin password');
+	VAULT_WORDPRESS_USER_PASSWORD=$(read_password $'WordPress author password');
+	VAULT_DUCKDNS_TOKEN=$(read_password $'DuckDNS token (cloud only)');
 
 	if [ -f "Secrets/vault.yml" ]; then
 		rm -rf Secrets/vault.yml;
@@ -64,6 +75,7 @@ launch_init_vault() {
 	write_yaml_kv Secrets/vault.yml "vault_mariadb_password: ${VAULT_MARIADB_PASSWORD}" "vault_mariadb_root_password: ${VAULT_MARIADB_ROOT_PASSWORD}" \
 		"vault_wordpress_admin_password: ${VAULT_WORDPRESS_ADMIN_PASSWORD}" "vault_wordpress_user_password: ${VAULT_WORDPRESS_USER_PASSWORD}" \
 		"vault_duckdns_token: ${VAULT_DUCKDNS_TOKEN}"
-	
+
+	print_info "Enter a master password to encrypt Secrets/vault.yml with ansible-vault."
 	ansible-vault encrypt Secrets/vault.yml;
 }

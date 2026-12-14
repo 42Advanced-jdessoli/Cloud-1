@@ -38,16 +38,16 @@ set_cloud_ansible() {
 	printf '\n  children:\n    cloud:\n      hosts:\n' >> './Ansible/inventory/hosts.yml'
 
 	while IFS=$'\t' read -r VM ANSIBLE_HOST; do
-		DUCKDNS_TOKEN_WORDPRESS=$(read_with_prompt "Enter the DUCKDNS_TOKEN [https://www.duckdns.org/] for wordpress, and the domain is ${VM}" 'null');
-		DUCKDNS_TOKEN_PMA=$(read_with_prompt "Enter the DUCKDNS_TOKEN [https://www.duckdns.org/] for PHPAdminer, and the domain is pma.${VM}" 'null');
-		if [[ "$DUCKDNS_TOKEN_WORDPRESS" != "null" && -n "$DUCKDNS_TOKEN_WORDPRESS" && "$DUCKDNS_TOKEN_PMA" != "null" && -n "$DUCKDNS_TOKEN_PMA" ]]; then
-			curl -s "https://www.duckdns.org/update?domains=${VM}&token=${DUCKDNS_TOKEN_WORDPRESS}&ip=${ANSIBLE_HOST}"
-			curl -s "https://www.duckdns.org/update?domains=pma.${VM}&token=${DUCKDNS_TOKEN_PMA}&ip=${ANSIBLE_HOST}"
+		render_section "DuckDNS · ${VM}" "IP: ${ANSIBLE_HOST} · https://www.duckdns.org/"
+		DUCKDNS_TOKEN=$(read_with_prompt "DuckDNS token for WordPress (${VM})" 'null');
+		if [[ "$DUCKDNS_TOKEN" != "null" && -n "$DUCKDNS_TOKEN" ]]; then
+			curl -s "https://www.duckdns.org/update?domains=${VM}&token=${DUCKDNS_TOKEN}&ip=${ANSIBLE_HOST}"
+			curl -s "https://www.duckdns.org/update?domains=pma-${VM}&token=${DUCKDNS_TOKEN}&ip=${ANSIBLE_HOST}"
 			cat <<EOV >> './Ansible/inventory/hosts.yml'
         ${VM}:
           ansible_host: ${ANSIBLE_HOST}
           domain: ${ANSIBLE_HOST}.duckdns.org
-          pma_domain: pma.${ANSIBLE_HOST}.duckdns.org
+          pma_domain: pma-${ANSIBLE_HOST}.duckdns.org
 EOV
 		else
 			cat <<EOV >> './Ansible/inventory/hosts.yml'
