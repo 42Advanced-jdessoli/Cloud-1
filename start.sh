@@ -5,6 +5,7 @@ set -e
 source ./Scripts/Utils/User_input.sh;
 source ./Scripts/Utils/Create_environment.sh;
 
+source ./Scripts/Install/Gum.sh;
 source ./Scripts/Install/Terraform.sh;
 source ./Scripts/Install/Gcloud_CLI.sh;
 source ./Scripts/Install/Multipass.sh;
@@ -73,4 +74,5 @@ else
 	uninstall_gcloud_cli;
 	uninstall_multipass;
 	uninstall_ansible;
+	uninstall_gum;
 fi

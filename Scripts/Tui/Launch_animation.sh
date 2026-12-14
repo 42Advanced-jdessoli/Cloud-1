@@ -1,13 +1,8 @@
 # --- Dépendances : nom, commande à tester, fonction d'installation, obligatoire (1) ou non (0)
-install_gum() {
-	command -v brew >/dev/null 2>&1 || return 1
-	NONINTERACTIVE=1 brew install gum
-}
-
 DEP_NAMES=(gum terraform gcloud multipass ansible)
 DEP_CHECKS=(gum terraform gcloud multipass ansible)
 DEP_INSTALLERS=(install_gum install_terraform install_gcloud_cli install_multipass install_ansible)
-DEP_REQUIRED=(0 1 1 1 1)
+DEP_REQUIRED=(1 1 1 1 1)
 export LOGO=$(cat <<'EOF'
                           
       ▄███▄           ███
