@@ -57,9 +57,13 @@ launch_init_vault() {
 	VAULT_WORDPRESS_USER_PASSWORD=$(read_password $'Enter the VAULT_WORDPRESS_USER_PASSWORD');
 	VAULT_DUCKDNS_TOKEN=$(read_password $'Enter the VAULT_DUCKDNS_TOKEN');
 
-	write_yaml_kv Ansible/vault.yml "vault_mariadb_password: ${VAULT_MARIADB_PASSWORD}" "vault_mariadb_root_password: ${VAULT_MARIADB_ROOT_PASSWORD}" \
+	if [ -f "Secrets/vault.yml" ]; then
+		rm -rf Secrets/vault.yml;
+	fi
+
+	write_yaml_kv Secrets/vault.yml "vault_mariadb_password: ${VAULT_MARIADB_PASSWORD}" "vault_mariadb_root_password: ${VAULT_MARIADB_ROOT_PASSWORD}" \
 		"vault_wordpress_admin_password: ${VAULT_WORDPRESS_ADMIN_PASSWORD}" "vault_wordpress_user_password: ${VAULT_WORDPRESS_USER_PASSWORD}" \
 		"vault_duckdns_token: ${VAULT_DUCKDNS_TOKEN}"
 	
-	ansible-vault encrypt Ansible/vault.yml;
+	ansible-vault encrypt Secrets/vault.yml;
 }

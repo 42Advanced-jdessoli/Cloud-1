@@ -39,7 +39,9 @@ if [ "$vm" = "Local virtual machine" ]; then
 	clear
 	launch_multipass;
 	set_local_ansible;
-	ansible-playbook ./Ansible/site.yml --limit local 
+	cd Ansible
+	ansible-playbook site.yml --limit local --ask-vault-pass
+	cd ..
 
 elif [ "$vm" = "Cloud virtual machine" ]; then
 	launch_init_env;
@@ -51,7 +53,9 @@ elif [ "$vm" = "Cloud virtual machine" ]; then
 	launch_gcloud_cli;
 	launch_terraform;
 	set_cloud_ansible;
-	ansible-playbook ./Ansible/site.yml --limit cloud 
+	cd Ansible
+	ansible-playbook site.yml --limit cloud --ask-vault-pass
+	cd ..
 else
 	
 	clear

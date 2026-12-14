@@ -18,7 +18,7 @@ set_local_ansible() {
 	
 	for (( i=1; i<=LIMITE; i++ )); do
 		ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local");
-		ANSIBLE_HOST=$(multipass info "$ANSIBLE_VM_NAME-$i" --format csv | tail -n 1 | cut -d',' -f3)
+		ANSIBLE_HOST=$(multipass info "$ANSIBLE_VM_NAME-$i" --format csv | tail -n 1 | cut -d',' -f5)
 		cat <<EOV >> './Ansible/inventory/hosts.yml'
         $ANSIBLE_VM_NAME-$i:
           ansible_host: ${ANSIBLE_HOST}

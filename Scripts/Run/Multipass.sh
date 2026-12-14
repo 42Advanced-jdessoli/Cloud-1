@@ -12,7 +12,10 @@ launch_multipass() {
 		exit 1
 	fi
 
+	SSH_USER=$(read_default_from_file "Secrets/.env" "SSH_USER" "cloud1");
+
 	export SSH_PUBLIC_KEY
+	export SSH_USER
 
 	envsubst < Multipass/config.template.yaml > Multipass/config.generated.yaml
 
@@ -20,6 +23,6 @@ launch_multipass() {
 	ANSIBLE_VM_NAME=$(read_default_from_file "Secrets/.env" "ANSIBLE_VM_NAME" "local");
 	
 	for (( i=1; i<=LIMITE; i++ )); do
-		multipass launch --name "$ANSIBLE_VM_NAME-$i" --cpus 2 --memory 2G --disk 8G 22.04 --cloud-init ./Multipass/config.generated.yaml
+		multipass launch --name "$ANSIBLE_VM_NAME-$i" --cpus 1 --memory 1G --disk 5G 22.04 --cloud-init ./Multipass/config.generated.yaml
 	done
 }
