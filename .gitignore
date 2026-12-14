@@ -6,3 +6,4 @@ terraform.*
 Secrets/*
 config.generated.yaml
 Ansible/inventory/hosts.yml
+Secrets/vault.yml

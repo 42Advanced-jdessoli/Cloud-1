@@ -36,3 +36,24 @@ write_env_kv() {
 		fi
 	done
 }
+
+# Prend en paramètre $1 le chemin du fichier, puis une liste "KEY: VALUE"
+write_yaml_kv() {
+	local file="$1"
+	shift
+	mkdir -p "$(dirname "$file")"
+	[ -f "$file" ] || : > "$file"
+	for kv in "$@"; do
+		local key="${kv%%:*}"
+		local value="${kv#*:}"
+		value="${value#"${value%%[![:space:]]*}"}"
+
+		if grep -qE "^${key}:" "$file"; then
+			local escaped_value
+			escaped_value=$(printf '%s' "$value" | sed -e 's/[\\&|]/\\&/g')
+			sed -i -E "s|^${key}:.*|${key}: ${escaped_value}|" "$file"
+		else
+			printf '%s: %s\n' "$key" "$value" >> "$file"
+		fi
+	done
+}

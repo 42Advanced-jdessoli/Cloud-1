@@ -14,6 +14,7 @@ source ./Scripts/Run/Multipass.sh;
 source ./Scripts/Run/Terraform.sh;
 source ./Scripts/Run/Gcloud_CLI.sh;
 source ./Scripts/Run/Init_env.sh;
+source ./Scripts/Run/Ansible.sh;
 
 source ./Scripts/Tui/Home.sh;
 source ./Scripts/Tui/Launch_animation.sh;
@@ -27,23 +28,34 @@ clear
 render_home
 
 vm=$(choose_one "What is the type of installation ?" "Local virtual machine" "Cloud virtual machine" "uninstall all packages");
-launch_init_env;
 
 if [ "$vm" = "Local virtual machine" ]; then
+	launch_init_env;
+	launch_init_vault;
 	
 	clear
 	render_header "LOCAL VM";
 	
 	clear
 	launch_multipass;
+	set_local_ansible;
+	cd Ansible
+	ansible-playbook site.yml --limit local --ask-vault-pass
+	cd ..
 
 elif [ "$vm" = "Cloud virtual machine" ]; then
+	launch_init_env;
+	launch_init_vault;
 	
-	clear	
+	clear
 	render_header "CLOUD VM";
 	
 	launch_gcloud_cli;
 	launch_terraform;
+	set_cloud_ansible;
+	cd Ansible
+	ansible-playbook site.yml --limit cloud --ask-vault-pass
+	cd ..
 else
 	
 	clear
@@ -58,4 +70,5 @@ else
 	uninstall_terraform;
 	uninstall_gcloud_cli;
 	uninstall_multipass;
+	uninstall_ansible;
 fi
