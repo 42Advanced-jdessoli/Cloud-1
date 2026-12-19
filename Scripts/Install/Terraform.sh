@@ -10,8 +10,13 @@ install_terraform() {
 	if command -v terraform >/dev/null 2>&1; then
 		print_info "Terraform is already install";
 	else 
-		sudo apt-get update -qq && sudo apt-get install -qq -y gnupg software-properties-common
-		
+		sudo apt-get update -qq
+		if apt-cache show software-properties-common >/dev/null 2>&1; then
+		    sudo apt-get install -qq -y gnupg software-properties-common
+		else
+		    sudo apt-get install -qq -y gnupg
+		fi
+				
 		if [ ! -f "/usr/share/keyrings/hashicorp-archive-keyring.gpg" ]; then
 			wget -O- https://apt.releases.hashicorp.com/gpg | \
 			gpg --dearmor | \
