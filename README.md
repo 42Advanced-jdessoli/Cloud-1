@@ -1,8 +1,10 @@
 # Cloud-1
 
+## How to run
 
-Nous avons choisi Google Cloud car dans le milieu professionnel c'est celui qui est le plus utilisé
+## Cloud provider
 
+We chose Google Cloud, as it is the most coherent choice, alongside AWS, in professional settings. 
 
 ## Docker
 
