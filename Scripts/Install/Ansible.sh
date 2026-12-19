@@ -16,6 +16,7 @@ install_ansible() {
 		else
 			sudo apt-get update -qq && sudo apt-get install -y -qq pipx
 		fi
+		export PATH="$PATH:~/.local/bin/"
 		pipx install --include-deps ansible
 
 		print_info "Ansible is install";
