@@ -2,6 +2,10 @@
 
 ## How to run
 
+```Bash
+./start.sh
+```
+
 ## Cloud provider
 
 We chose Google Cloud, as it is the most coherent choice, alongside AWS, in professional settings. 
