@@ -41,3 +41,13 @@ Use the first IPv4 address for each VM to access WordPress. To access phpMyAdmin
 ```conf
 10.197.10.110      pma.10.197.10.110.nip.io
 ```
+
+#### Delete local vm with multipass
+
+```Bash
+multipass delete --all
+multipass purge
+```
+
+Multipass delete remove all files and purge delete information of VMs.
+
