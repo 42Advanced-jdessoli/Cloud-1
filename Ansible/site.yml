@@ -1,3 +1,4 @@
+#site.yml is the equivalent of a main for Ansible, en entry-point where all plays are called to be run
 - name: Deploy Cloud-1 (WordPress + MariaDB + phpMyAdmin + nginx)
   hosts: all
   # deploying needs root, so become: true
