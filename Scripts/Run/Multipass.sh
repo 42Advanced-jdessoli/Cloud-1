@@ -5,7 +5,7 @@ set -e
 # VM sizing: MariaDB + PHP-FPM + phpMyAdmin + nginx fit in 1G, 2G is more comfortable
 VM_CPUS=1
 VM_MEMORY=1G
-VM_DISK=10G
+VM_DISK=7G
 
 launch_multipass() {
 	local ssh_key_path
